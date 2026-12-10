@@ -1,0 +1,110 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.jetbrains.kotlin.android)
+    alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.hilt.plugin)
+    alias(libs.plugins.ksp)
+}
+
+configurations.configureEach {
+    resolutionStrategy {
+        // Force all BouncyCastle dependencies to use the newer version
+        force 'org.bouncycastle:bcprov-jdk18on:1.80'
+        force 'org.bouncycastle:bcpkix-jdk18on:1.80'
+        force 'org.bouncycastle:bcutil-jdk18on:1.80'
+
+        // Explicitly exclude the older version
+        exclude group: 'org.bouncycastle', module: 'bcprov-jdk15on'
+        exclude group: 'org.bouncycastle', module: 'bcpkix-jdk15on'
+        exclude group: 'org.bouncycastle', module: 'bcutil-jdk15on'
+    }
+}
+
+// Exclude BouncyCastle from Pos-DSpread module
+configurations.all {
+    exclude group: 'org.bouncycastle', module: 'bcprov'
+    exclude group: 'org.bouncycastle', module: 'bcpkix'
+    exclude group: 'org.bouncycastle', module: 'bcutil'
+}
+
+android {
+    namespace 'com.accelerexnetwork.baseapp'
+
+    defaultConfig {
+        applicationId "com.accelerexnetwork.k11baseapp"
+        versionCode 1
+        versionName "0.1.0"
+
+        // Enable multidex to handle large number of methods
+        multiDexEnabled true
+        ndk {
+            // Set up supported SO library architecture
+            abiFilters 'armeabi-v7a', 'arm64-v8a' //'x86', 'x86_64'
+        }
+
+        def localProps = new Properties()
+        def localPropsFile = rootProject.file("local.properties")
+        if (localPropsFile.exists()) {
+            localProps.load(localPropsFile.newDataInputStream())
+        }
+        buildConfigField "String", "NIBSS_GEO_BASE_URL", "\"${localProps.getProperty("nibss.geo.baseUrl", "https://apitest.nibss-plc.com.ng/jupiter-api/api/")}\""
+        buildConfigField "String", "NIBSS_GEO_TOKEN_URL", "\"${localProps.getProperty("nibss.geo.tokenUrl", "https://tmsv2-dev.globalaccelerex.com/api/tms/access-control/nibss/token")}\""
+        buildConfigField "String", "NIBSS_GEO_SECRET_KEY", "\"${localProps.getProperty("nibss.geo.secretKey", "")}\""
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // Handle duplicate classes at build level
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.appcompat
+    implementation libs.material
+    implementation libs.androidx.activity
+    implementation libs.androidx.constraintlayout
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.androidx.espresso.core
+
+    //Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+
+    //Room
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+
+    //TIMBER
+    implementation(libs.timber)
+
+    //GSON
+    implementation(libs.gson)
+
+    // Multidex support
+    implementation(libs.androidx.multidex)
+
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
+    implementation project(":Pos-Common")
+    implementation project(":Pos-Host")
+    implementation project(":Pos-UI")
+    implementation project(":Pos-K11")
+
+    implementation files("libs/nibss-pos-tracker.aar")
+    implementation libs.androidx.work.runtime.ktx
+    implementation libs.retrofit
+    implementation libs.gsonConverter
+    implementation libs.okhttpLogger
+}

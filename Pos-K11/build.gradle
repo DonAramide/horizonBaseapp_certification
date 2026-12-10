@@ -1,0 +1,29 @@
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.jetbrains.kotlin.android)
+    alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.hilt.plugin)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace 'com.basepos.pos.k11'
+}
+
+dependencies {
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.appcompat
+    implementation libs.material
+    testImplementation libs.junit
+
+    implementation libs.hilt.android
+    ksp libs.hilt.compiler
+
+    implementation libs.timber
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
+    implementation project(":Pos-Common")
+
+    api files("libs/horizonpay_smartpossdk_V1.18.241216.jar")
+    api files("libs/horizon_utils_V1.9.jar")
+}

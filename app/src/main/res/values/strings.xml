@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">K11 Certification</string>
+    <string name="settings">Settings</string>
+    <string name="settings_description">Choose XPP, NIBSS, or NIBSS TEST. Each route has its own TID, IP, port, and keys. Run key exchange after changing route or host endpoint.</string>
+    <string name="host_route">Host Route</string>
+    <string name="route_xpp">XPP</string>
+    <string name="route_nibss">NIBSS</string>
+    <string name="route_nibss_test">NIBSS TEST</string>
+    <string name="terminal_id">Terminal ID (TID)</string>
+    <string name="host_ip">Host IP</string>
+    <string name="host_port">Host Port</string>
+    <string name="enable_ssl">Enable SSL</string>
+    <string name="save_settings">Save</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="invalid_port">Port must be between 1 and 65535</string>
+    <string name="app_version_label">version %1$s</string>
+    <string name="init_geofencing">Init Geofencing</string>
+    <string name="geofencing_started">Geofencing initialized</string>
+    <string name="geofencing_location_required">Location permission is required for geofencing</string>
+</resources>
